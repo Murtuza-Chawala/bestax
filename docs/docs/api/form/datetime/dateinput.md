@@ -537,7 +537,7 @@ The button isn't shown while the picker is `disabled` or `readOnly`, while it's 
 
 ### Manual Keyboard Entry
 
-Focus the input — the **year** segment highlights automatically and you can drive the whole date with the keyboard, never touching the calendar. Press `↑` / `↓` to change a segment, `→` / `←` to move between year, month, and day, or type digits directly. The caret auto-advances over the `-` separators (and typing a separator jumps too). Segment mode activates whenever `format` is a token string with padded tokens (`YYYY`, `YY`, `MM`, `DD`); `Intl.DateTimeFormatOptions` formats and single-character tokens (`Y`, `M`, `D`) fall back to free-form text entry.
+Focus the input — the **year** segment highlights automatically and you can drive the whole date with the keyboard, never touching the calendar. Press `↑` / `↓` to change a segment, `→` / `←` to move between year, month, and day, or type digits directly. The caret auto-advances over the `-` separators. Typing a separator also advances unless the caret just auto-advanced. Segment mode activates whenever `format` is a token string with padded tokens (`YYYY`, `YY`, `MM`, `DD`); `Intl.DateTimeFormatOptions` formats and single-character tokens (`Y`, `M`, `D`) fall back to free-form text entry.
 
 These examples use `openOnFocus={false}` so the popover doesn't cover the input — set `openOnFocus={true}` (the default) and both UIs coexist.
 
@@ -1014,17 +1014,19 @@ function VisitForm() {
 
 Focus the input — the **year** segment highlights automatically and the keyboard alone can drive the full date entry without ever opening the popover. Segment mode activates whenever `format` is a token string with padded tokens (`YYYY`, `YY`, `MM`, `DD`); `Intl.DateTimeFormatOptions` formats and single-character tokens (`Y`, `M`, `D`) fall back to free-form text entry.
 
-| Key                           | Action                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `↑` / `↓`                     | Increment / decrement the active segment (year / month / day, wraps in place)  |
-| `Alt+↓` / `Alt+↑`             | Open / close the popover, leaving the segment as it is                         |
-| `←` / `→`                     | Move to previous / next segment                                                |
-| `0`–`9`                       | Overwrite the active segment; auto-advances when no further digit is valid     |
-| Separator (`-` `/` `.` space) | Skip to the next segment without inserting the character                       |
-| `Backspace`                   | Clear the typed-digit buffer; if already cleared, move to the previous segment |
-| `Tab`                         | Clear segment selection so focus moves out naturally                           |
-| `Escape`                      | Close the popover                                                              |
-| `Enter`                       | Close the popover when `closeOnSelect` (the value is already committed live)   |
+| Key                               | Action                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `↑` / `↓`                         | Increment / decrement the active segment (year / month / day, wraps in place)  |
+| `Alt+↓` / `Alt+↑`                 | Open / close the popover, leaving the segment as it is                         |
+| `←` / `→`                         | Move to previous / next segment                                                |
+| `0`–`9`                           | Overwrite the active segment; auto-advances when no further digit is valid     |
+| Separator (`-` `/` `:` `.` space) | Move to next segment; ignored immediately after auto-advance                   |
+| `Backspace`                       | Clear the typed-digit buffer; if already cleared, move to the previous segment |
+| `Tab`                             | Clear segment selection so focus moves out naturally                           |
+| `Escape`                          | Close the popover                                                              |
+| `Enter`                           | Close the popover when `closeOnSelect` (the value is already committed live)   |
+
+A typed separator does not insert a character. The first separator immediately after automatic movement to the next segment is ignored, so typing the format's separators does not skip the new segment.
 
 Digit auto-advance honors each segment's range: the month advances after a first digit ≥ 2 (no month 20+) but waits after `1` (for 10/11/12); the day advances after ≥ 4 but waits after `3` (for 30/31); the year buffers all four digits. Two-digit values clamp (month → 12, day → the month's length).
 
